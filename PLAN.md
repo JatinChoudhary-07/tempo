@@ -73,7 +73,9 @@ Design decisions taken from that:
 - [x] Alarms list + add form + ringing alert
 
 ## Phase 5 — Customization
-- [x] Wallpaper: 8 presets, solid base, uploaded/URL image, blur, opacity, dim, vignette, grain
+- [x] Wallpaper: 12 bundled 4K photographs (Unsplash / WallpaperFlare), 8 gradient presets, solid base,
+      uploaded/URL image, blur, opacity, dim, vignette, grain; photo swaps cross-fade
+- [x] Liquid glass: layered specular highlight, slow light sweep, shadcn `LiquidButton` for primary actions
 - [x] Glass: tint, frost, edge light, radius, card depth
 - [x] Digits: accent, colour, typeface, size, 24h, seconds, date, caption
 - [x] Motion & sound: flip duration, volume, flip click, ticking, reduce motion, notifications
@@ -87,6 +89,11 @@ Design decisions taken from that:
 - [x] Drawer shifts the stage so the clock stays visible while customizing
 
 ## Phase 7 — Verification
+- [x] Tailwind v4 wired through `@tailwindcss/vite` with `@theme` tokens mapped to the app palette and
+      preflight layered so utilities outrank base resets (verified `bg-primary/90`, `text-primary-foreground`)
+- [x] Wallpaper picker: 12 thumbs load at 720 × 405, selecting one cross-fades a 3840 × 2160 layer,
+      gradient clicks clear the photo, the choice persists
+- [x] 4K layout at 3840 × 2160: clock cards 245 px, drawer 540 px, CTA 196 px, no horizontal overflow
 - [x] `tsc -b && vite build` passes
 - [x] Dev server answers 200; no console errors after fixes
 - [x] Timer end-to-end: custom 5 s countdown fires the "Time is up" alert, resets to ready
@@ -99,7 +106,8 @@ Design decisions taken from that:
 - [ ] Pop-out window render — automation opened a blank popup instead of a PiP window; needs a manual
       check in Chrome/Edge on this machine
 - [ ] Audio + 120 Hz smoothness — browser was backgrounded during checks, so animation/audio were not
-      observed live
+      observed live (the hidden tab also freezes CSS transitions at frame 0, which is why sizes were
+      read with transitions disabled)
 
 ## Phase 8 — Ideas not built (deliberately out of scope)
 - Tray/desktop app wrapper (Electron or Tauri) for true desktop transparency and global hotkeys

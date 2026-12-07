@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { setVolume } from './lib/audio';
 import { wallpaperCss } from './lib/defaults';
@@ -6,7 +7,8 @@ import { useApp } from './lib/hooks';
 import { openPopout, pipSupported } from './lib/pip';
 import { actions } from './lib/store';
 import { applyTheme } from './lib/theme';
-import type { Mode } from './lib/types';
+import type { Mode, Settings } from './lib/types';
+import { photoUrl } from './lib/wallpapers';
 import { Icon } from './components/Icon';
 import type { IconName } from './components/Icon';
 import { MiniView } from './components/MiniView';
@@ -22,24 +24,70 @@ const MODES: { id: Mode; label: string; icon: IconName }[] = [
   { id: 'alarms', label: 'Alarms', icon: 'bell' },
 ];
 
+interface WallLayer {
+  key: string;
+  bleed: boolean;
+  style: CSSProperties;
+}
+
+function wallLayer(settings: Settings): WallLayer {
+  const w = settings.wallpaper;
+  if (w.image) {
+    return {
+      key: `img:${w.image.slice(-64)}`,
+      bleed: w.blur > 0,
+      style: {
+        background: `url(${JSON.stringify(w.image)}) center / cover no-repeat`,
+        filter: `blur(${w.blur}px) saturate(1.06)`,
+        transform: 'scale(1.06)',
+      },
+    };
+  }
+  if (w.photo) {
+    return {
+      key: `photo:${w.photo}`,
+      bleed: w.blur > 0,
+      style: {
+        background: `url(${JSON.stringify(photoUrl(w.photo))}) center / cover no-repeat`,
+        filter: w.blur ? `blur(${w.blur}px) saturate(1.06)` : 'none',
+        transform: w.blur ? 'scale(1.06)' : 'none',
+      },
+    };
+  }
+  return { key: `preset:${w.preset}`, bleed: false, style: { background: wallpaperCss(w.preset) } };
+}
+
 function Background() {
   const { settings } = useApp();
   const w = settings.wallpaper;
+  const layer = useMemo(() => wallLayer(settings), [settings.wallpaper]);
+  const lastKey = useRef(layer.key);
+  const [stack, setStack] = useState<WallLayer[]>([layer]);
 
-  // Build one style object: mixing the `background` shorthand with a later
-  // `backgroundImage: undefined` would clear the wallpaper entirely.
-  const wall = {
-    background: w.image
-      ? `url(${JSON.stringify(w.image)}) center / cover no-repeat`
-      : wallpaperCss(w.preset),
-    opacity: w.opacity,
-    filter: w.image ? `blur(${w.blur}px) saturate(1.06)` : 'none',
-    transform: w.image ? 'scale(1.1)' : 'scale(1)',
-  };
+  // Crossfade: keep the outgoing wallpaper mounted underneath while the new
+  // 4K image fades in on top.
+  useEffect(() => {
+    if (lastKey.current === layer.key) {
+      setStack((s) => s.map((l, i) => (i === s.length - 1 ? layer : l)));
+      return;
+    }
+    lastKey.current = layer.key;
+    setStack((s) => [s[s.length - 1], layer]);
+    const t = setTimeout(() => setStack((s) => s.slice(-1)), 1100);
+    return () => clearTimeout(t);
+  }, [layer]);
 
   return (
     <div className="bg" style={{ background: settings.bgColor }} aria-hidden="true">
-      <div className="bg__wall" style={wall} />
+      {stack.map((l, i) => (
+        <div
+          key={`${l.key}-${i}`}
+          className={`bg__wall ${l.bleed ? 'is-blurred' : ''} ${
+            stack.length > 1 && i === stack.length - 1 ? 'is-entering' : ''
+          }`}
+          style={{ ...l.style, opacity: w.opacity, '--wall-opacity': w.opacity } as CSSProperties}
+        />
+      ))}
       <div
         className="bg__dim"
         style={{ background: `linear-gradient(180deg, rgba(0,0,0,${w.dim * 0.55}) 0%, rgba(0,0,0,${w.dim}) 100%)` }}

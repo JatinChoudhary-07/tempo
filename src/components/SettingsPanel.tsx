@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { WALLPAPERS } from '../lib/defaults';
+import { PHOTO_WALLPAPERS, photoById, photoThumb } from '../lib/wallpapers';
 import { useApp } from '../lib/hooks';
 import { fileToDataUrl } from '../lib/image';
 import { actions } from '../lib/store';
@@ -58,14 +59,41 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
       </header>
 
       <div className="panel__scroll">
-        <Section title="Wallpaper" hint="A preset gradient, a solid tone, or your own photo. Changes apply live.">
+        <Section title="Wallpaper" hint="Twelve curated 4K photographs, a gradient, or your own image. Changes apply live.">
+          <div className="photogrid">
+            {PHOTO_WALLPAPERS.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={`photo ${
+                  st.wallpaper.photo === p.id && !st.wallpaper.image ? 'is-on' : ''
+                }`}
+                onClick={() => actions.patchWallpaper({ photo: p.id, image: null })}
+                title={`${p.name} — ${p.credit}`}
+              >
+                <img src={photoThumb(p.id)} alt={p.name} loading="lazy" />
+                <span>{p.name}</span>
+              </button>
+            ))}
+          </div>
+          <p className="photo-note">
+            {st.wallpaper.photo
+              ? `${photoById(st.wallpaper.photo)?.name ?? ''} · 3840 × 2160 · ${
+                  photoById(st.wallpaper.photo)?.credit ?? ''
+                }`
+              : '4K photographs from Unsplash and WallpaperFlare.'}
+          </p>
+
+          <p className="subhead">Gradients</p>
           <div className="wallgrid">
             {WALLPAPERS.map((w) => (
               <button
                 key={w.id}
                 type="button"
-                className={`wall ${st.wallpaper.preset === w.id && !st.wallpaper.image ? 'is-on' : ''}`}
-                onClick={() => actions.patchWallpaper({ preset: w.id, image: null })}
+                className={`wall ${
+                  st.wallpaper.preset === w.id && !st.wallpaper.photo && !st.wallpaper.image ? 'is-on' : ''
+                }`}
+                onClick={() => actions.patchWallpaper({ preset: w.id, photo: null, image: null })}
               >
                 <span className="wall__swatch" style={{ background: w.css }} />
                 <span className="wall__name">{w.name}</span>

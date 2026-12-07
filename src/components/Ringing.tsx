@@ -1,6 +1,7 @@
 import { useApp } from '../lib/hooks';
 import { actions } from '../lib/store';
 import { Icon } from './Icon';
+import { LiquidButton } from '@/components/ui/liquid-glass-button';
 
 const COPY = {
   focus: {
@@ -42,9 +43,15 @@ export function Ringing() {
               Snooze 5 min
             </button>
           ) : null}
-          <button type="button" className="btn btn--primary" onClick={actions.dismissRing} autoFocus>
+          <LiquidButton
+            type="button"
+            size="xl"
+            onClick={actions.dismissRing}
+            autoFocus
+            className="liquid-cta rounded-full bg-primary/90 px-8 text-primary-foreground hover:bg-primary"
+          >
             Dismiss
-          </button>
+          </LiquidButton>
         </div>
       </div>
     </div>

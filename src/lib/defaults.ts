@@ -107,6 +107,7 @@ export const DEFAULT_SETTINGS: Settings = {
   reduceMotion: false,
   wallpaper: {
     preset: 'aurora',
+    photo: 'moonlake',
     image: null,
     blur: 12,
     dim: 0.18,

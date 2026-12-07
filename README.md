@@ -31,8 +31,9 @@ Pomodoro sessions and focused minutes are stored per day and shown as a seven-da
 
 Everything lives in the drawer behind the gear (or `,`):
 
-- **Wallpaper** — eight gradients, a solid base colour, or your own image (downscaled and kept locally).
-  Blur, opacity, dim, vignette and film grain.
+- **Wallpaper** — twelve 4K photographs (3840 × 2160, from Unsplash and WallpaperFlare and bundled in
+  `public/wallpapers`), eight gradients, a solid base colour, or your own image (downscaled and kept
+  locally). Blur, opacity, dim, vignette and film grain. Photo changes cross-fade into each other.
 - **Glass** — panel tint, frost, edge light, corner radius, card depth.
 - **Digits** — accent and digit colours, sans/mono/serif/wide, size, seconds, 24h, date, caption.
 - **Motion & sound** — flip duration, volume, optional flip click and ticking (both off by default),
@@ -61,10 +62,17 @@ re-renders at most once a second and only changed digits animate. The flip itsel
 transforms per changed card with `will-change`, which keeps it smooth on high-refresh displays.
 A one-second interval keeps timers and alarms accurate when the tab is hidden.
 
+Everything is sized in `clamp()`/`vh` units, so the same layout fills a 1080p laptop or a 3840 × 2160
+display; at 2000 px and wider an extra block in `styles.css` scales digits, chrome and the drawer
+for 4K. Primary actions use the shadcn-style `LiquidButton` (`src/components/ui`) with an SVG
+displacement filter for the liquid-glass refraction; rely on a Chromium-based browser for that effect.
+
 ## Notes and limits
 
 - A browser window cannot be truly see-through to the desktop. "Background opacity" fades the
   wallpaper to the base colour; the pop-out and mini widget are the always-on-top surfaces.
 - Pop-out uses `documentPictureInPicture`; when unavailable it reports the fallback rather than failing silently.
 - Sound starts after your first interaction, per browser autoplay rules.
+- The bundled 4K wallpapers add ~15 MB to the repo; only the picked one is decoded at runtime, and the
+  picker uses 720 px thumbnails from `public/wallpapers/thumbs`.
 - The app is local-first: no accounts, no network calls, no telemetry.

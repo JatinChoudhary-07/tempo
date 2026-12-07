@@ -20,6 +20,7 @@ import { actions } from '../lib/store';
 import type { Alarm } from '../lib/types';
 import { FlipClock } from './FlipClock';
 import { Icon } from './Icon';
+import { LiquidButton } from '@/components/ui/liquid-glass-button';
 
 /* ---------------------------------- shared --------------------------------- */
 
@@ -99,10 +100,17 @@ export function PomodoroView() {
         <button type="button" className="btn btn--ghost btn--icon" onClick={actions.resetCurrent} aria-label="Reset">
           <Icon name="reset" />
         </button>
-        <button type="button" className="btn btn--primary btn--wide" onClick={actions.toggleRun}>
-          <Icon name={p.running ? 'pause' : 'play'} />
-          <span>{p.running ? 'Pause' : 'Start'}</span>
-        </button>
+        <LiquidButton
+          type="button"
+          size="xl"
+          onClick={actions.toggleRun}
+          className="liquid-cta rounded-full bg-primary/90 px-7 text-primary-foreground hover:bg-primary"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Icon name={p.running ? 'pause' : 'play'} />
+            <span>{p.running ? 'Pause' : 'Start'}</span>
+          </span>
+        </LiquidButton>
         <button type="button" className="btn btn--ghost btn--icon" onClick={actions.skipPhase} aria-label="Skip phase">
           <Icon name="skip" />
         </button>
@@ -173,10 +181,17 @@ export function TimerView() {
         <button type="button" className="btn btn--ghost btn--icon" onClick={actions.resetCurrent} aria-label="Reset">
           <Icon name="reset" />
         </button>
-        <button type="button" className="btn btn--primary btn--wide" onClick={actions.toggleRun}>
-          <Icon name={t.running ? 'pause' : 'play'} />
-          <span>{t.running ? 'Pause' : 'Start'}</span>
-        </button>
+        <LiquidButton
+          type="button"
+          size="xl"
+          onClick={actions.toggleRun}
+          className="liquid-cta rounded-full bg-primary/90 px-7 text-primary-foreground hover:bg-primary"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Icon name={t.running ? 'pause' : 'play'} />
+            <span>{t.running ? 'Pause' : 'Start'}</span>
+          </span>
+        </LiquidButton>
         <button type="button" className="btn btn--ghost btn--icon" onClick={() => actions.adjust(60_000)} aria-label="Add one minute">
           <Icon name="plus" />
         </button>
@@ -205,9 +220,9 @@ export function TimerView() {
           aria-label="Custom duration"
           inputMode="numeric"
         />
-        <button type="submit" className="btn btn--ghost">
+        <LiquidButton type="submit" size="lg" className="rounded-full px-6 text-white">
           Set
-        </button>
+        </LiquidButton>
       </form>
     </div>
   );
@@ -243,10 +258,17 @@ export function StopwatchView() {
         >
           <Icon name="stopwatch" />
         </button>
-        <button type="button" className="btn btn--primary btn--wide" onClick={actions.toggleRun}>
-          <Icon name={sw.running ? 'pause' : 'play'} />
-          <span>{sw.running ? 'Pause' : elapsed > 0 ? 'Resume' : 'Start'}</span>
-        </button>
+        <LiquidButton
+          type="button"
+          size="xl"
+          onClick={actions.toggleRun}
+          className="liquid-cta rounded-full bg-primary/90 px-7 text-primary-foreground hover:bg-primary"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Icon name={sw.running ? 'pause' : 'play'} />
+            <span>{sw.running ? 'Pause' : elapsed > 0 ? 'Resume' : 'Start'}</span>
+          </span>
+        </LiquidButton>
         <button type="button" className="btn btn--ghost btn--icon" onClick={actions.resetCurrent} aria-label="Reset">
           <Icon name="reset" />
         </button>
@@ -336,10 +358,16 @@ export function AlarmsView() {
               </button>
             ))}
           </div>
-          <button type="submit" className="btn btn--primary btn--small">
-            <Icon name="plus" size={16} />
-            Add
-          </button>
+          <LiquidButton
+            type="submit"
+            size="lg"
+            className="rounded-full bg-primary/90 px-6 text-primary-foreground hover:bg-primary"
+          >
+            <span className="inline-flex items-center gap-2">
+              <Icon name="plus" size={16} />
+              Add
+            </span>
+          </LiquidButton>
         </div>
         <p className="ctl__hint">
           {days.length ? `Repeats ${days.map((d) => WEEKDAY_NAMES[d]).join(', ')}` : 'No days selected — rings once'}

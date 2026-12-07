@@ -1,3 +1,27 @@
+@import "tailwindcss";
+@source "./**/*.{ts,tsx}";
+@source not "../Static";
+
+/* Map the shadcn tokens onto Tempo's palette. Primary follows the live accent. */
+@theme {
+  --color-background: #07080c;
+  --color-foreground: #eef1f6;
+  --color-primary: var(--accent);
+  --color-primary-foreground: #0a0b10;
+  --color-secondary: rgba(255, 255, 255, 0.1);
+  --color-secondary-foreground: #f5f7fb;
+  --color-muted: rgba(255, 255, 255, 0.06);
+  --color-muted-foreground: rgba(255, 255, 255, 0.55);
+  --color-accent: rgba(255, 255, 255, 0.12);
+  --color-accent-foreground: #ffffff;
+  --color-destructive: #ff5d5d;
+  --color-border: rgba(255, 255, 255, 0.12);
+  --color-input: rgba(255, 255, 255, 0.12);
+  --color-ring: rgba(255, 255, 255, 0.35);
+  --color-card: rgba(13, 16, 23, 0.68);
+  --color-popover: rgba(13, 16, 23, 0.92);
+}
+
 :root {
   color-scheme: dark;
   --accent: #ff8a5c;
@@ -13,12 +37,6 @@
   --muted: rgba(255, 255, 255, 0.5);
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
 html,
 body,
 #root {
@@ -30,26 +48,21 @@ body {
   background: var(--bg-base);
   color: #eef1f6;
   font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  line-height: 1.4;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow: hidden;
 }
 
-button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: pointer;
-}
+@layer base {
+  button {
+    cursor: pointer;
+  }
 
-button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-input {
-  font: inherit;
+  button:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
 }
 
 :focus-visible {
@@ -81,10 +94,28 @@ input {
 
 .bg__wall {
   position: absolute;
-  inset: -8%;
+  inset: 0;
   background-size: cover;
   background-position: center;
-  transition: opacity 0.4s var(--ease), filter 0.4s var(--ease);
+  transition: opacity 0.5s var(--ease), filter 0.5s var(--ease);
+  will-change: opacity;
+}
+
+.bg__wall.is-blurred {
+  inset: -8%;
+}
+
+.bg__wall.is-entering {
+  animation: wallIn 0.95s var(--ease) both;
+}
+
+@keyframes wallIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: var(--wall-opacity, 1);
+  }
 }
 
 .bg__dim {
@@ -265,12 +296,18 @@ input {
 }
 
 .glass {
-  background: rgba(13, 16, 23, var(--glass-alpha));
-  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, calc(var(--glass-border) * 0.7)) 0%, rgba(255, 255, 255, 0) 44%),
+    rgba(11, 14, 21, var(--glass-alpha));
+  backdrop-filter: blur(var(--glass-blur)) saturate(168%) brightness(1.03);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(168%) brightness(1.03);
   border: 1px solid rgba(255, 255, 255, var(--glass-border));
   border-radius: var(--radius);
-  box-shadow: 0 24px 70px -22px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.17),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04),
+    0 24px 70px -22px rgba(0, 0, 0, 0.75),
+    0 2px 10px rgba(0, 0, 0, 0.22);
 }
 
 /* ---------------------------------- stage --------------------------------- */
@@ -305,7 +342,52 @@ input {
   -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.7)) saturate(145%);
   border: 1px solid rgba(255, 255, 255, var(--glass-border));
   box-shadow: 0 34px 90px -34px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-  animation: rise 0.5s var(--ease) both;
+  position: relative;
+  overflow: hidden;
+  animation: rise 0.55s var(--ease) both;
+}
+
+/* Wet specular highlight and a slow light sweep across the glass console. */
+.view::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 70% at 18% 0%, rgba(255, 255, 255, 0.1), transparent 58%),
+    radial-gradient(90% 70% at 92% 108%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 62%);
+}
+
+.view::after {
+  content: '';
+  position: absolute;
+  top: -40%;
+  left: -20%;
+  z-index: 0;
+  width: 46%;
+  height: 180%;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.055) 48%, transparent 72%);
+  transform: rotate(9deg) translateX(-45%);
+  animation: sheen 16s ease-in-out infinite;
+}
+
+.view > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes sheen {
+  0%,
+  100% {
+    transform: rotate(9deg) translateX(-45%);
+  }
+  50% {
+    transform: rotate(9deg) translateX(240%);
+  }
 }
 
 .view--alarms {
@@ -319,10 +401,15 @@ input {
   -webkit-backdrop-filter: none;
 }
 
+.view--alarms::before,
+.view--alarms::after {
+  display: none;
+}
+
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(16px) scale(0.992);
   }
   to {
     opacity: 1;
@@ -626,6 +713,13 @@ input {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.1);
   overflow: hidden;
+}
+
+.liquid-cta {
+  min-width: 168px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  box-shadow: 0 18px 44px -18px color-mix(in srgb, var(--accent) 85%, transparent);
 }
 
 .progress__fill {
@@ -1358,6 +1452,76 @@ input[type='color']::-webkit-color-swatch {
   text-align: center;
 }
 
+.photogrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.04);
+  transition: transform 0.22s var(--ease), border-color 0.22s, box-shadow 0.22s;
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease);
+}
+
+.photo span {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 18px 8px 6px;
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  text-align: left;
+  color: #fff;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.72), transparent);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.photo:hover {
+  transform: translateY(-1px);
+}
+
+.photo:hover img {
+  transform: scale(1.06);
+}
+
+.photo:hover span,
+.photo.is-on span {
+  opacity: 1;
+}
+
+.photo.is-on {
+  border-color: color-mix(in srgb, var(--accent) 75%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.photo-note {
+  margin: 0;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.34);
+}
+
+.subhead {
+  margin: 4px 0 0;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.36);
+}
+
 .minibtn {
   display: inline-flex;
   align-items: center;
@@ -1745,5 +1909,272 @@ input[type='color']::-webkit-color-swatch {
 
   .flipclock--big {
     --unit: clamp(32px, min(10.5vw, 16.5vh), 130px);
+  }
+}
+
+/* ----------------------------------- 4K ------------------------------------ */
+
+@media (min-width: 2000px) {
+  .shell {
+    padding: 34px clamp(30px, 3vw, 68px) 26px;
+  }
+
+  .brand__mark {
+    width: 30px;
+    height: 36px;
+    border-radius: 8px;
+  }
+
+  .brand__name {
+    font-size: 15px;
+  }
+
+  .modes {
+    padding: 7px;
+    gap: 4px;
+  }
+
+  .modes button {
+    padding: 12px 20px;
+    font-size: 15px;
+    gap: 9px;
+  }
+
+  .iconbtn {
+    width: 48px;
+    height: 48px;
+  }
+
+  .iconbtn--small {
+    width: 38px;
+    height: 38px;
+  }
+
+  .view {
+    max-width: min(100%, 1440px);
+    padding: clamp(40px, 4vh, 68px) clamp(40px, 4vw, 86px);
+    gap: 30px;
+  }
+
+  .view__eyebrow {
+    font-size: 14px;
+  }
+
+  .view__date {
+    font-size: 18px;
+  }
+
+  .muted {
+    font-size: 15px;
+  }
+
+  .chip {
+    height: 32px;
+    padding: 0 16px;
+    font-size: 12px;
+  }
+
+  .dots span {
+    width: 9px;
+    height: 9px;
+  }
+
+  .progress {
+    width: min(780px, 62vw);
+    height: 4px;
+  }
+
+  .btn {
+    height: 58px;
+    padding: 0 28px;
+    font-size: 16px;
+  }
+
+  .btn--icon {
+    width: 58px;
+  }
+
+  .btn--wide {
+    min-width: 190px;
+  }
+
+  .btn--small {
+    height: 46px;
+  }
+
+  .liquid-cta {
+    min-width: 196px;
+    font-size: 17px;
+  }
+
+  .foot {
+    font-size: 13px;
+  }
+
+  .kbd {
+    min-width: 23px;
+    height: 22px;
+    font-size: 11px;
+  }
+
+  .panel {
+    width: 540px;
+    top: 24px;
+    right: 24px;
+    bottom: 24px;
+  }
+
+  .panel__head {
+    padding: 30px 30px 18px;
+  }
+
+  .panel__head h2 {
+    font-size: 26px;
+  }
+
+  .panel__scroll {
+    padding: 0 30px 30px;
+  }
+
+  .sec__title {
+    font-size: 12px;
+  }
+
+  .sec__hint {
+    font-size: 13px;
+  }
+
+  .ctl__head {
+    font-size: 15px;
+  }
+
+  .ctl__val {
+    font-size: 13px;
+  }
+
+  .ctl__hint {
+    font-size: 12.5px;
+  }
+
+  .switch__text {
+    font-size: 15px;
+  }
+
+  .wall__swatch {
+    height: 58px;
+  }
+
+  .wall__name {
+    font-size: 11px;
+  }
+
+  .photo span {
+    font-size: 11px;
+  }
+
+  .minibtn {
+    height: 46px;
+    font-size: 14px;
+  }
+
+  .app[data-drawer='true'] .shell {
+    padding-right: 610px;
+  }
+
+  .flipclock--clock {
+    --unit: clamp(150px, 8.4vw, 310px);
+  }
+
+  .flipclock--big {
+    --unit: clamp(170px, 9.4vw, 340px);
+  }
+
+  .flipclock--mini {
+    --unit: clamp(34px, 2vw, 60px);
+  }
+
+  .mini {
+    padding: 18px 20px;
+    gap: 20px;
+  }
+
+  .mini__meta {
+    font-size: 12px;
+  }
+
+  .mbtn {
+    width: 46px;
+    height: 46px;
+  }
+
+  .alarmform {
+    width: min(780px, 92vw);
+    padding: 26px;
+  }
+
+  .alarms {
+    width: min(780px, 92vw);
+  }
+
+  .alarm {
+    padding: 18px 22px;
+  }
+
+  .alarm__time {
+    font-size: 34px;
+  }
+
+  .alarm__meta > span:first-child {
+    font-size: 16px;
+  }
+
+  .alarm__days,
+  .alarm__next {
+    font-size: 13px;
+  }
+
+  .text {
+    height: 52px;
+    font-size: 15px;
+  }
+
+  .days button {
+    width: 42px;
+    height: 42px;
+    font-size: 14px;
+  }
+
+  .laps {
+    width: min(620px, 86vw);
+  }
+
+  .laps li {
+    padding: 12px 18px;
+    font-size: 15px;
+  }
+
+  .stopwatch__cs {
+    font-size: clamp(26px, 3.2vw, 62px);
+  }
+
+  .week {
+    height: 80px;
+  }
+
+  .week__bar {
+    width: 20px;
+  }
+
+  .ring__card {
+    width: min(640px, 90vw);
+    padding: 46px 42px 38px;
+  }
+
+  .ring__title {
+    font-size: 34px;
+  }
+
+  .ring__body {
+    font-size: 16px;
   }
 }

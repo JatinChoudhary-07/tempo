@@ -5,6 +5,7 @@ export type RingKind = 'focus' | 'break' | 'timer' | 'alarm';
 
 export interface Wallpaper {
   preset: string;
+  photo: string | null;
   image: string | null;
   blur: number;
   dim: number;
