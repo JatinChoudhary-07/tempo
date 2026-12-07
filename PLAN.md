@@ -76,6 +76,9 @@ Design decisions taken from that:
 - [x] Wallpaper: 12 bundled 4K photographs (Unsplash / WallpaperFlare), 8 gradient presets, solid base,
       uploaded/URL image, blur, opacity, dim, vignette, grain; photo swaps cross-fade
 - [x] Liquid glass: layered specular highlight, slow light sweep, shadcn `LiquidButton` for primary actions
+- [x] Theme-aware multifollow cursor: four spring-trailed rings coloured from the accent and a
+      sampled wallpaper luminance (light rings on dark photos, darker saturated rings on bright ones);
+      thin caret over text fields; native pointer hidden only where the cursor renders
 - [x] Glass: tint, frost, edge light, radius, card depth
 - [x] Digits: accent, colour, typeface, size, 24h, seconds, date, caption
 - [x] Motion & sound: flip duration, volume, flip click, ticking, reduce motion, notifications

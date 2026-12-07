@@ -1,0 +1,21 @@
+/* The cursor layer floats above the whole app and never eats pointer events.
+   The ring follows the pointer, so it has to sit outside every stacking
+   context the console creates. */
+.cursor-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.cursor-stage [data-cursor] {
+  will-change: transform, width, height;
+  transition: opacity 0.18s ease;
+}
+
+@media (pointer: coarse) {
+  .cursor-stage {
+    display: none;
+  }
+}

@@ -213,6 +213,7 @@ export function TimerView() {
 
       <form className="customform" onSubmit={startCustom}>
         <input
+          data-cursor-text
           className="text text--time"
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
@@ -329,6 +330,7 @@ export function AlarmsView() {
       <form className="alarmform glass" onSubmit={add}>
         <div className="alarmform__top">
           <input
+            data-cursor-text
             type="time"
             className="text text--time alarmform__time"
             value={time}
@@ -337,6 +339,7 @@ export function AlarmsView() {
             required
           />
           <input
+            data-cursor-text
             className="text"
             value={label}
             onChange={(e) => setLabel(e.target.value)}

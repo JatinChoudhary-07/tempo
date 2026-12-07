@@ -34,6 +34,9 @@ Everything lives in the drawer behind the gear (or `,`):
 - **Wallpaper** — twelve 4K photographs (3840 × 2160, from Unsplash and WallpaperFlare and bundled in
   `public/wallpapers`), eight gradients, a solid base colour, or your own image (downscaled and kept
   locally). Blur, opacity, dim, vignette and film grain. Photo changes cross-fade into each other.
+- **Pointer** — a four-ring liquid cursor that trails the mouse with springs; its colours are
+  derived from the accent you pick and flip to darker, saturated tints over bright wallpapers. It
+  collapses to a thin caret over text fields and hides on touch screens.
 - **Glass** — panel tint, frost, edge light, corner radius, card depth.
 - **Digits** — accent and digit colours, sans/mono/serif/wide, size, seconds, 24h, date, caption.
 - **Motion & sound** — flip duration, volume, optional flip click and ticking (both off by default),

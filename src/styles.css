@@ -1912,6 +1912,17 @@ input[type='color']::-webkit-color-swatch {
   }
 }
 
+/* ------------------------------ custom cursor ------------------------------ */
+
+/* The multifollow cursor only draws in the window that mounts it, so the
+   pop-out keeps its native pointer. */
+@media (pointer: fine) {
+  html.has-custom-cursor,
+  html.has-custom-cursor * {
+    cursor: none;
+  }
+}
+
 /* ----------------------------------- 4K ------------------------------------ */
 
 @media (min-width: 2000px) {

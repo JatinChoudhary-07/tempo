@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { setVolume } from './lib/audio';
+import { buildCursorPalette, sampleLuminance } from './lib/cursor-theme';
 import { wallpaperCss } from './lib/defaults';
 import { useApp } from './lib/hooks';
 import { openPopout, pipSupported } from './lib/pip';
@@ -12,6 +13,7 @@ import { photoUrl } from './lib/wallpapers';
 import { Icon } from './components/Icon';
 import type { IconName } from './components/Icon';
 import { MiniView } from './components/MiniView';
+import { CursorMultifollow } from './components/ui/motion-cursor-multifollow';
 import { Ringing } from './components/Ringing';
 import { SettingsPanel } from './components/SettingsPanel';
 import { AlarmsView, ClockView, PomodoroView, StopwatchView, TimerView } from './components/views';
@@ -104,7 +106,35 @@ export default function App() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pipMount, setPipMount] = useState<HTMLElement | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [wallLuma, setWallLuma] = useState(0.12);
   const winRef = useRef<Window | null>(null);
+
+  // The cursor rings take their colours from the accent and the wallpaper, so
+  // both theme changes and wallpaper swaps recolour them.
+  const wallpaper = s.settings.wallpaper;
+  useEffect(() => {
+    const src = wallpaper.image ?? (wallpaper.photo ? photoUrl(wallpaper.photo) : null);
+    if (!src) {
+      setWallLuma(0.12);
+      return;
+    }
+    let alive = true;
+    void sampleLuminance(src).then((luma) => {
+      if (alive) setWallLuma(luma);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [wallpaper.image, wallpaper.photo]);
+
+  const cursorPalette = useMemo(
+    () =>
+      buildCursorPalette(
+        s.settings.accent,
+        wallLuma * wallpaper.opacity * (1 - wallpaper.dim * 0.8),
+      ),
+    [s.settings.accent, wallLuma, wallpaper.opacity, wallpaper.dim],
+  );
 
   useEffect(() => {
     applyTheme(s.settings);
@@ -290,6 +320,8 @@ export default function App() {
         <Ringing />
         {toast ? <div className="toast glass">{toast}</div> : null}
       </div>
+
+      <CursorMultifollow palette={cursorPalette} />
 
       {pipMount ? createPortal(<MiniView inPip />, pipMount) : null}
     </>

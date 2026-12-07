@@ -161,6 +161,7 @@ export function TextCommit({
     <label className="ctl">
       {label ? <span className="ctl__head"><span>{label}</span></span> : null}
       <input
+        data-cursor-text
         className="text"
         value={draft}
         placeholder={placeholder}
