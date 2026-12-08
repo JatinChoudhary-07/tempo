@@ -256,6 +256,12 @@ export function SettingsPanel({ open, onClose }: { open: boolean; onClose: () =>
           <Switch label="Flip click" checked={st.flipSound} onChange={(v) => actions.patchSettings({ flipSound: v })} />
           <Switch label="Ticking" checked={st.tickSound} onChange={(v) => actions.patchSettings({ tickSound: v })} />
           <Switch
+            label="Flip animation"
+            checked={st.flipAnim}
+            onChange={(v) => actions.patchSettings({ flipAnim: v })}
+            hint="Turn off for instant digit changes."
+          />
+          <Switch
             label="Reduce motion"
             checked={st.reduceMotion}
             onChange={(v) => actions.patchSettings({ reduceMotion: v })}

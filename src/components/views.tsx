@@ -84,7 +84,7 @@ export function PomodoroView() {
   return (
     <div className="view">
       <div className="status">
-        <span className="chip chip--accent">{phaseLabel(p.phase)}</span>
+        <span className={`chip chip--accent ${p.running ? 'is-running' : ''}`}>{phaseLabel(p.phase)}</span>
         <span className="muted">
           Round {(p.round % rounds) + 1} of {rounds}
         </span>
@@ -134,7 +134,7 @@ export function PomodoroView() {
       </div>
 
       <div className="week" aria-label="Focus sessions over the last seven days">
-        {days.map((d) => {
+          {days.map((d) => {
           const v = s.history[d.key]?.sessions ?? 0;
           return (
             <div className="week__day" key={d.key} title={`${v} sessions`}>
@@ -146,6 +146,9 @@ export function PomodoroView() {
           );
         })}
       </div>
+      <p className="muted small pomodoro__stats">
+        {today.sessions} {today.sessions === 1 ? 'session' : 'sessions'}, {Math.round(today.focusMin)} min today
+      </p>
     </div>
   );
 }
@@ -289,7 +292,7 @@ export function StopwatchView() {
           })}
         </ul>
       ) : (
-        <p className="muted small">Pause a lap to compare splits.</p>
+        <p className="muted small">Tap lap to record a split.</p>
       )}
     </div>
   );

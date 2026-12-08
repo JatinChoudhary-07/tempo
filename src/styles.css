@@ -34,7 +34,7 @@
   --bg-base: #07080c;
   --digit-font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --muted: rgba(255, 255, 255, 0.5);
+  --muted: rgba(255, 255, 255, 0.72);
 }
 
 html,
@@ -224,7 +224,7 @@ body {
 }
 
 .brand__name {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.26em;
   text-transform: uppercase;
@@ -329,11 +329,12 @@ body {
 }
 
 .view {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: clamp(14px, 2.4vh, 24px);
-  width: auto;
+  width: 100%;
   max-width: min(100%, 1000px);
   padding: clamp(22px, 3.2vh, 38px) clamp(22px, 3.6vw, 52px);
   border-radius: calc(var(--radius) + 10px);
@@ -419,7 +420,7 @@ body {
 
 .view__eyebrow {
   margin: 0;
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.26em;
   text-transform: uppercase;
   color: var(--muted);
@@ -429,6 +430,7 @@ body {
 .view__date {
   margin: 0;
   font-size: 14px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   letter-spacing: 0.05em;
   color: rgba(255, 255, 255, 0.6);
 }
@@ -444,6 +446,7 @@ body {
 .muted {
   font-size: 12.5px;
   color: var(--muted);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   letter-spacing: 0.02em;
 }
 
@@ -463,11 +466,11 @@ body {
 }
 
 .flipclock--clock {
-  --unit: clamp(30px, min(12.4vw, 20vh), 186px);
+  --unit: clamp(28px, 17cqi, 186px);
 }
 
 .flipclock--big {
-  --unit: clamp(36px, min(14vw, 22vh), 200px);
+  --unit: clamp(30px, 17cqi, 200px);
 }
 
 .flipclock--mini {
@@ -599,6 +602,15 @@ body {
   transform-style: preserve-3d;
 }
 
+/* Leaves are opaque enough to hide the previous digit ghosting through. */
+.flip__leaf.flip__half--top {
+  background: linear-gradient(180deg, rgba(46, 51, 64, calc(var(--card-alpha) + 0.32)), rgba(17, 20, 28, calc(var(--card-alpha) + 0.32)));
+}
+
+.flip__leaf.flip__half--bottom {
+  background: linear-gradient(180deg, rgba(15, 18, 25, calc(var(--card-alpha) + 0.32)), rgba(6, 7, 11, calc(var(--card-alpha) + 0.32)));
+}
+
 .flip__leaf.flip__half--top {
   transform-origin: 50% 100%;
   animation: flipTopDown calc(var(--flip-ms) * 0.52) cubic-bezier(0.37, 0.05, 0.62, 1) both;
@@ -668,7 +680,7 @@ body {
   height: 26px;
   padding: 0 12px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -678,6 +690,11 @@ body {
   background: color-mix(in srgb, var(--accent) 16%, transparent);
   border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
   color: var(--accent);
+}
+
+.chip--accent.is-running {
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
 }
 
 .dots {
@@ -853,7 +870,8 @@ body {
 }
 
 .week__label {
-  font-size: 9.5px;
+  font-size: 12px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
   letter-spacing: 0.08em;
   color: rgba(255, 255, 255, 0.35);
   text-transform: uppercase;
@@ -939,18 +957,19 @@ body {
 /* -------------------------------- stopwatch -------------------------------- */
 
 .stopwatch {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.18em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.06em;
 }
 
 .stopwatch__cs {
   font-family: var(--digit-font);
-  font-size: clamp(20px, min(4.4vw, 6vh), 46px);
+  font-size: clamp(16px, min(2.6vw, 4vh), 30px);
   font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.42);
-  padding-bottom: 0.24em;
-  min-width: 2.2ch;
+  color: rgba(255, 255, 255, 0.72);
+  align-self: flex-end;
+  margin-bottom: 0.18em;
+  min-width: 2.4ch;
 }
 
 .laps {
@@ -966,6 +985,7 @@ body {
 }
 
 .laps li {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   display: grid;
   grid-template-columns: 1fr auto auto;
   gap: 16px;
@@ -1107,7 +1127,7 @@ body {
 }
 
 .alarm__days {
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.06em;
   color: var(--muted);
 }
@@ -1120,7 +1140,7 @@ body {
 }
 
 .alarm__next {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1185,6 +1205,7 @@ body {
 }
 
 .panel__foot {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   flex: none;
   display: flex;
   flex-wrap: wrap;
@@ -1207,7 +1228,7 @@ body {
 
 .sec__title {
   margin: 0;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -1216,7 +1237,7 @@ body {
 
 .sec__hint {
   margin: 6px 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
   color: rgba(255, 255, 255, 0.36);
 }
@@ -1244,7 +1265,7 @@ body {
 }
 
 .ctl__val {
-  font-size: 11.5px;
+  font-size: 12px;
   font-variant-numeric: tabular-nums;
   color: rgba(255, 255, 255, 0.42);
 }
@@ -1255,7 +1276,7 @@ body {
 }
 
 .ctl__hint {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.4;
   color: rgba(255, 255, 255, 0.34);
 }
@@ -1446,7 +1467,7 @@ input[type='color']::-webkit-color-swatch {
 }
 
 .wall__name {
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
   color: rgba(255, 255, 255, 0.52);
   text-align: center;
@@ -1477,6 +1498,7 @@ input[type='color']::-webkit-color-swatch {
 }
 
 .photo span {
+  font-size: 12px;
   position: absolute;
   inset: auto 0 0 0;
   padding: 18px 8px 6px;
@@ -1509,7 +1531,7 @@ input[type='color']::-webkit-color-swatch {
 
 .photo-note {
   margin: 0;
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.5;
   color: rgba(255, 255, 255, 0.34);
 }
@@ -1581,7 +1603,7 @@ input[type='color']::-webkit-color-swatch {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, 0.55);
@@ -1607,7 +1629,7 @@ input[type='color']::-webkit-color-swatch {
   letter-spacing: 0.06em;
   opacity: 0.55;
   text-transform: none;
-  font-size: 10px;
+  font-size: 12px;
 }
 
 .mini__digits {
@@ -1795,6 +1817,7 @@ input[type='color']::-webkit-color-swatch {
 }
 
 .foot {
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   flex: none;
   display: flex;
   justify-content: center;
@@ -1806,6 +1829,7 @@ input[type='color']::-webkit-color-swatch {
 }
 
 .kbd {
+  font-size: 11px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1816,9 +1840,19 @@ input[type='color']::-webkit-color-swatch {
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.1);
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 9.5px;
+  color: rgba(255, 255, 255, 0.72);
   font-family: ui-monospace, 'SF Mono', 'Cascadia Mono', monospace;
+}
+
+.pomodoro__stats {
+  display: none;
+  margin: 0;
+}
+
+@media (max-width: 560px), (max-height: 680px) {
+  .pomodoro__stats {
+    display: block;
+  }
 }
 
 /* -------------------------------- responsive ------------------------------- */
@@ -1909,6 +1943,85 @@ input[type='color']::-webkit-color-swatch {
 
   .flipclock--big {
     --unit: clamp(32px, min(10.5vw, 16.5vh), 130px);
+  }
+}
+
+/* ------------------------------ phone tweaks ------------------------------ */
+
+@media (max-width: 480px) {
+  .topbar {
+    gap: 4px;
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  .brand__mark {
+    width: 16px;
+    height: 20px;
+  }
+
+  .modes {
+    padding: 2px;
+    gap: 1px;
+  }
+
+  .modes button {
+    padding: 6px 6px;
+    font-size: 11px;
+    min-width: 36px;
+  }
+
+  .tools {
+    gap: 4px;
+  }
+}
+
+@media (max-width: 560px) {
+  .iconbtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .days button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .mbtn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .chipbtn {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
+    height: 88vh;
+    border-radius: 24px 24px 0 0;
+    transform: translateY(100%);
+    background: rgba(8, 10, 16, 0.96);
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+  }
+
+  .panel.is-open {
+    transform: none;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .foot {
+    display: none;
   }
 }
 

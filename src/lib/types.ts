@@ -42,6 +42,7 @@ export interface Settings {
   radius: number;
   bgColor: string;
   reduceMotion: boolean;
+  flipAnim: boolean;
   wallpaper: Wallpaper;
   pomodoro: PomodoroConfig;
   presets: number[];

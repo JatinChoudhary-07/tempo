@@ -14,9 +14,15 @@ function loadState(): AppState {
     const raw = localStorage.getItem(KEY);
     if (!raw) return base;
     const parsed = JSON.parse(raw) as Partial<AppState> & { settings?: Partial<Settings> };
+    const prefersReduce =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduceMotion = parsed.settings?.reduceMotion ?? prefersReduce;
     const settings: Settings = {
       ...DEFAULT_SETTINGS,
       ...(parsed.settings ?? {}),
+      reduceMotion,
+      flipAnim: reduceMotion ? false : (parsed.settings?.flipAnim ?? DEFAULT_SETTINGS.flipAnim),
       wallpaper: { ...DEFAULT_SETTINGS.wallpaper, ...(parsed.settings?.wallpaper ?? {}) },
       pomodoro: { ...DEFAULT_SETTINGS.pomodoro, ...(parsed.settings?.pomodoro ?? {}) },
       presets: Array.isArray(parsed.settings?.presets) ? parsed.settings!.presets! : DEFAULT_SETTINGS.presets,
@@ -136,6 +142,7 @@ export const actions = {
   patchSettings(patch: Partial<Settings>) {
     update((s) => {
       const settings = { ...s.settings, ...patch };
+      if (patch.reduceMotion === true) settings.flipAnim = false;
       if (patch.volume !== undefined) setVolume(patch.volume);
       return { ...s, settings };
     });

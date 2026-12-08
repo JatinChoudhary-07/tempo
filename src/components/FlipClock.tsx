@@ -14,7 +14,7 @@ export function FlipClock({
   pulse?: boolean;
 }) {
   const { settings } = useApp();
-  const animate = !settings.reduceMotion;
+  const animate = !settings.reduceMotion && settings.flipAnim;
   const chars = value.split('');
   const previous = useRef(value);
 
@@ -32,7 +32,7 @@ export function FlipClock({
       role="timer"
       aria-label={value}
     >
-      <span className="sr-only">{value}</span>
+      <span className="sr-only" aria-live="polite" aria-atomic="true">{value}</span>
       {chars.map((c, i) =>
         c === ':' ? (
           <span key={`colon-${i}`} className="flipclock__colon" aria-hidden="true">

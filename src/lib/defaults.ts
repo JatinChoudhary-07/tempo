@@ -105,6 +105,7 @@ export const DEFAULT_SETTINGS: Settings = {
   radius: 22,
   bgColor: '#07080c',
   reduceMotion: false,
+  flipAnim: true,
   wallpaper: {
     preset: 'aurora',
     photo: 'moonlake',

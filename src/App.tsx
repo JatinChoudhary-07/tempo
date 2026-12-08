@@ -8,6 +8,7 @@ import { useApp } from './lib/hooks';
 import { openPopout, pipSupported } from './lib/pip';
 import { actions } from './lib/store';
 import { applyTheme } from './lib/theme';
+import { remainingOf, stopwatchElapsed } from './lib/format';
 import type { Mode, Settings } from './lib/types';
 import { photoUrl } from './lib/wallpapers';
 import { Icon } from './components/Icon';
@@ -65,27 +66,32 @@ function Background() {
   const layer = useMemo(() => wallLayer(settings), [settings.wallpaper]);
   const lastKey = useRef(layer.key);
   const [stack, setStack] = useState<WallLayer[]>([layer]);
+  const reduceMotion = settings.reduceMotion;
 
   // Crossfade: keep the outgoing wallpaper mounted underneath while the new
-  // 4K image fades in on top.
+  // 4K image fades in on top. Disabled under reduced motion.
   useEffect(() => {
     if (lastKey.current === layer.key) {
       setStack((s) => s.map((l, i) => (i === s.length - 1 ? layer : l)));
       return;
     }
     lastKey.current = layer.key;
+    if (reduceMotion) {
+      setStack([layer]);
+      return;
+    }
     setStack((s) => [s[s.length - 1], layer]);
     const t = setTimeout(() => setStack((s) => s.slice(-1)), 1100);
     return () => clearTimeout(t);
-  }, [layer]);
+  }, [layer, reduceMotion]);
 
   return (
     <div className="bg" style={{ background: settings.bgColor }} aria-hidden="true">
       {stack.map((l, i) => (
         <div
           key={`${l.key}-${i}`}
-          className={`bg__wall ${l.bleed ? 'is-blurred' : ''} ${
-            stack.length > 1 && i === stack.length - 1 ? 'is-entering' : ''
+                      className={`bg__wall ${l.bleed ? 'is-blurred' : ''} ${
+            !reduceMotion && stack.length > 1 && i === stack.length - 1 ? 'is-entering' : ''
           }`}
           style={{ ...l.style, opacity: w.opacity, '--wall-opacity': w.opacity } as CSSProperties}
         />
@@ -105,7 +111,8 @@ export default function App() {
   const s = useApp();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [pipMount, setPipMount] = useState<HTMLElement | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [wallLuma, setWallLuma] = useState(0.12);
   const winRef = useRef<Window | null>(null);
 
@@ -149,9 +156,37 @@ export default function App() {
 
   useEffect(() => {
     if (!toast) return;
-    const t = setTimeout(() => setToast(null), 3800);
+    const t = setTimeout(() => setToast(null), toast.undo ? 5000 : 3800);
     return () => clearTimeout(t);
   }, [toast]);
+
+  // Keep the tab title in sync with running sessions.
+  useEffect(() => {
+    const fmt = (ms: number) => {
+      const t = Math.max(0, Math.floor(ms / 1000));
+      const h = Math.floor(t / 3600);
+      const m = Math.floor((t % 3600) / 60);
+      const sec = t % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+      return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+    };
+    let title = 'Tempo — flip clock & study timer';
+    if (s.mode === 'pomodoro' && s.pomodoro.running) {
+      const rem = remainingOf(s.pomodoro, s.now);
+      const phase =
+        s.pomodoro.phase === 'focus'
+          ? 'Focus'
+          : s.pomodoro.phase === 'short'
+            ? 'Break'
+            : 'Long break';
+      title = `${fmt(rem)} · ${phase}`;
+    } else if (s.mode === 'timer' && s.timer.running) {
+      title = `Timer ${fmt(remainingOf(s.timer, s.now))}`;
+    } else if (s.mode === 'stopwatch' && s.stopwatch.running) {
+      title = `Stopwatch ${fmt(stopwatchElapsed(s.stopwatch, s.now))}`;
+    }
+    document.title = title;
+  }, [s]);
 
   const handlePopout = useCallback(async () => {
     if (winRef.current && !winRef.current.closed) {
@@ -159,7 +194,7 @@ export default function App() {
       return;
     }
     if (!pipSupported()) {
-      setToast('Pop-out needs Chrome or Edge. Use the mini widget with C instead.');
+      setToast({ msg: 'Pop-out needs Chrome or Edge. Use the mini widget with C instead.' });
       return;
     }
     try {
@@ -174,16 +209,31 @@ export default function App() {
         winRef.current = null;
         setPipMount(null);
       });
-      setToast('Pop-out stays above other windows. Press C to dock back.');
+      setToast({ msg: 'Pop-out stays above other windows. Press C to dock back.' });
     } catch {
-      setToast('Could not open a pop-out window here.');
+      setToast({ msg: 'Could not open a pop-out window here.' });
     }
   }, []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if (t && ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName)) return;
+      // While the completion ring is open, Space/Enter dismiss it.
+      if (document.querySelector('[role="alertdialog"]')) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          actions.dismissRing();
+        }
+        return;
+      }
+      // Don't hijack keyboard activation of interactive elements.
+      if (
+        t &&
+        (['INPUT', 'TEXTAREA', 'SELECT', 'BUTTON', 'A'].includes(t.tagName) ||
+          !!t.closest('button, a, [role="switch"], [role="button"]'))
+      ) {
+        return;
+      }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === 'Escape') {
         actions.dismissRing();
@@ -197,12 +247,44 @@ export default function App() {
         return;
       }
       switch (e.key.toLowerCase()) {
-        case 'r':
-          actions.resetCurrent();
+        case 'r': {
+          const s0 = s;
+          const now = Date.now();
+          let elapsed = 0;
+          if (s0.mode === 'pomodoro') elapsed = s0.pomodoro.running ? s0.pomodoro.durationMs - remainingOf(s0.pomodoro, now) : 0;
+          else if (s0.mode === 'timer') elapsed = s0.timer.running ? s0.timer.durationMs - remainingOf(s0.timer, now) : 0;
+          else if (s0.mode === 'stopwatch') elapsed = stopwatchElapsed(s0.stopwatch, now);
+          if (elapsed > 60_000) {
+            if (undoTimer.current) clearTimeout(undoTimer.current);
+            setToast({ msg: 'Reset in 5s', undo: () => { if (undoTimer.current) clearTimeout(undoTimer.current); setToast(null); } });
+            undoTimer.current = setTimeout(() => {
+              actions.resetCurrent();
+              setToast(null);
+            }, 5000);
+          } else {
+            actions.resetCurrent();
+          }
           break;
-        case 's':
-          actions.skipPhase();
+        }
+        case 's': {
+          const s0 = s;
+          const now = Date.now();
+          let elapsed = 0;
+          if (s0.mode === 'pomodoro') elapsed = s0.pomodoro.running ? s0.pomodoro.durationMs - remainingOf(s0.pomodoro, now) : 0;
+          else if (s0.mode === 'timer') elapsed = s0.timer.running ? s0.timer.durationMs - remainingOf(s0.timer, now) : 0;
+          else if (s0.mode === 'stopwatch') elapsed = s0.stopwatch.laps.length > 0 ? 1 : 0; // skip clears laps
+          if (elapsed > 60_000 || (s0.mode === 'stopwatch' && s0.stopwatch.laps.length > 0)) {
+            if (undoTimer.current) clearTimeout(undoTimer.current);
+            setToast({ msg: 'Skip in 5s', undo: () => { if (undoTimer.current) clearTimeout(undoTimer.current); setToast(null); } });
+            undoTimer.current = setTimeout(() => {
+              actions.skipPhase();
+              setToast(null);
+            }, 5000);
+          } else {
+            actions.skipPhase();
+          }
           break;
+        }
         case 'c':
           actions.toggleCompact();
           break;
@@ -233,7 +315,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [handlePopout]);
+  }, [handlePopout, s]);
 
   const view =
     s.mode === 'pomodoro' ? (
@@ -307,18 +389,33 @@ export default function App() {
             </main>
 
             <footer className="foot">
-              <span><span className="kbd">Space</span> start / pause</span>
-              <span><span className="kbd">R</span> reset</span>
-              <span><span className="kbd">S</span> skip</span>
+              {['pomodoro', 'timer', 'stopwatch'].includes(s.mode) ? (
+                <>
+                  <span><span className="kbd">Space</span> start / pause</span>
+                  <span><span className="kbd">R</span> reset</span>
+                  <span><span className="kbd">S</span> skip</span>
+                </>
+              ) : null}
               <span><span className="kbd">C</span> mini</span>
               <span><span className="kbd">P</span> pop out</span>
+              <span><span className="kbd">,</span> settings</span>
+              <span><span className="kbd">1</span>–<span className="kbd">5</span> tabs</span>
             </footer>
           </div>
         )}
 
         <SettingsPanel open={settingsOpen} onClose={() => setSettingsOpen(false)} />
         <Ringing />
-        {toast ? <div className="toast glass">{toast}</div> : null}
+        {toast ? (
+          <div className="toast glass">
+            <span>{toast.msg}</span>
+            {toast.undo ? (
+              <button type="button" className="linkbtn" onClick={toast.undo}>
+                Undo
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <CursorMultifollow palette={cursorPalette} />
